@@ -175,12 +175,6 @@ input[type=text]:focus{outline:2px solid var(--accent); outline-offset:1px; bord
     <button class="themebtn" id="themebtn" type="button">Ljós / dökk</button>
   </div>
 
-  <div class="controls">
-    <div class="seg" role="group" aria-label="Hluti">
-      <button type="button" id="mode-learn" aria-pressed="true">Æfingahluti</button>
-      <button type="button" id="mode-drill" aria-pressed="false">Eins og á prófi</button>
-    </div>
-  </div>
   <p class="modenote" id="modenote"></p>
 
   <div class="picker" id="picker" role="group" aria-label="Veldu dæmi"></div>
@@ -215,7 +209,7 @@ input[type=text]:focus{outline:2px solid var(--accent); outline-offset:1px; bord
       <li>Reyndu fyrst sjálf(ur). Ef þú festist: smelltu á <strong>Uppskrift</strong> til að sjá skrefin.</li>
       <li>Enn föst/fastur? Smelltu á <strong>Næsta skref</strong>. Þá færðu eitt skref í einu, reiknað með tölunum í dæminu þínu.</li>
       <li>Ef þú skoðar alla lausnina færðu strax nýtt dæmi sem þú <strong>reiknar sjálf(ur) án hjálpar</strong>. Það er þannig sem þú lærir.</li>
-      <li>Þegar þú ert orðin(n) örugg(ur): farðu í <strong>Eins og á prófi</strong> og reyndu að ná tíu rétt í röð.</li>
+      <li>Þegar þú nærð nokkrum dæmum rétt <strong>án hjálpar</strong> er dæmið orðið grænt. Farðu þá í næsta gula eða rauða dæmi.</li>
     </ol>
   </div>
 
@@ -800,10 +794,8 @@ function buildPicker() {
 
 function setMode(m) {
   mode = m;
-  $("mode-learn").setAttribute("aria-pressed", m === "learn" ? "true" : "false");
-  $("mode-drill").setAttribute("aria-pressed", m === "drill" ? "true" : "false");
   $("modenote").textContent = m === "learn"
-    ? "Æfingahluti: veldu dæmi eins og á umferðarljósablaðinu. Uppskrift og hjálp skref fyrir skref – rangt svar kostar ekkert."
+    ? "Veldu dæmi eins og á umferðarljósablaðinu. Uppskrift og hjálp skref fyrir skref – rangt svar kostar ekkert."
     : "Eins og á prófi: öll stjörnudæmin blönduð. " + GOAL + " rétt í röð. Engin hjálp – eitt rangt svar setur röðina í núll.";
   $("picker").hidden = (m === "drill");
   streak = 0; solo = false; showRecipe = false;
@@ -885,7 +877,8 @@ function drawMeter() {
     $("meterlabel").textContent = "Æfing — rétt í röð " + Math.min(streak, GOAL);
     $("meterstat").textContent = s.right + " rétt af " + s.tries + " í dæmi " + cur.id;
   }
-  $("footstat").textContent = store.drill.done ? "Eins og á prófi: " + GOAL + " rétt í röð — náð." : "Eins og á prófi: best " + store.drill.best + " rétt í röð af " + GOAL + ".";
+  var tot = 0; T.forEach(function (t) { tot += stat(t.id).solo; });
+  $("footstat").textContent = tot ? "Rétt án hjálpar samtals: " + tot : "";
 }
 
 function newProblem() {
@@ -1010,8 +1003,6 @@ function submit() {
 }
 
 /* ---------------- tengingar ---------------- */
-$("mode-learn").onclick = function () { setMode("learn"); buildPicker(); };
-$("mode-drill").onclick = function () { setMode("drill"); };
 $("reset").onclick = function () { store.stats = {}; store.drill = { best: 0, done: false }; saveStore(); streak = 0; drawMeter(); buildPicker(); };
 $("themebtn").onclick = function () {
   var r = document.documentElement;
