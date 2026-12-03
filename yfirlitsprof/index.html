@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none !important}
+img{max-width:100%}
+</style>
+<title>Yfirlitspróf – stjörnudæmin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: dæmaval (eins og umferðarljósablaðið), eitt dæmakort með uppskrift og skrefahjálp, fimihluti blandaður eins og á prófi. */
+:root{
+  --bg:#eceff3; --grid:#dae0e8; --paper:#ffffff; --paper-2:#f4f7fa;
+  --ink:#131e28; --muted:#58687a; --line:#d7dee6;
+  --accent:#1b5a86; --accent-soft:#e2ecf4;
+  --good:#166b3d; --good-soft:#dff0e6;
+  --bad:#a4331f; --bad-soft:#f8e5e1;
+  --streak:#9c6510; --streak-soft:#f6ecd9;
+  --font-display:"Newsreader",Georgia,"Times New Roman",serif;
+  --font-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-math:"Newsreader",Georgia,"Times New Roman",serif;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1517; --grid:#182225; --paper:#151e20; --paper-2:#1b2528;
+  --ink:#e5ece8; --muted:#93a5a0; --line:#2a3639;
+  --accent:#6fb8da; --accent-soft:#17303c;
+  --good:#54c18d; --good-soft:#12301f;
+  --bad:#eb8a78; --bad-soft:#38201b;
+  --streak:#e3ac52; --streak-soft:#33280f;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1517; --grid:#182225; --paper:#151e20; --paper-2:#1b2528;
+  --ink:#e5ece8; --muted:#93a5a0; --line:#2a3639;
+  --accent:#6fb8da; --accent-soft:#17303c;
+  --good:#54c18d; --good-soft:#12301f;
+  --bad:#eb8a78; --bad-soft:#38201b;
+  --streak:#e3ac52; --streak-soft:#33280f;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-body); font-size:16px; line-height:1.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px; background-position:-1px -1px;
+}
+.wrap{max-width:660px; margin:0 auto; padding-inline:16px; padding-block:22px 48px}
+
+.masthead{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px}
+.back{display:inline-block; font-size:.8rem; color:var(--accent); text-decoration:none; margin-bottom:.25rem}
+.back:hover{text-decoration:underline}
+h1{font-family:var(--font-display); font-weight:500; font-size:clamp(1.5rem,5vw,2rem); margin:0; letter-spacing:-.01em; text-wrap:balance}
+.tagline{margin:.15rem 0 0; color:var(--muted); font-size:.9rem; max-width:34em}
+.themebtn{font-family:var(--font-body); font-size:.78rem; color:var(--muted); background:var(--paper); border:1px solid var(--line); border-radius:99px; padding:.35rem .7rem; cursor:pointer}
+.themebtn:hover{color:var(--ink)}
+
+.controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px}
+.seg{display:inline-flex; background:var(--paper); border:1px solid var(--line); border-radius:99px; padding:3px}
+.seg button{font:inherit; font-size:.86rem; font-weight:600; border:0; background:transparent; color:var(--muted); padding:.38rem .9rem; border-radius:99px; cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--paper)}
+.modenote{margin:0 0 12px; font-size:.82rem; color:var(--muted)}
+
+/* dæmaval */
+.picker{display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:5px; margin-bottom:14px}
+.pick{display:flex; flex-direction:column; align-items:flex-start; gap:0; text-align:left; font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:8px; padding:5px 8px; cursor:pointer}
+.pick:hover{border-color:var(--accent)}
+.pick[aria-pressed="true"]{border-color:var(--accent); border-left-color:var(--accent); background:var(--accent-soft)}
+.pick .pid{font-family:var(--font-display); font-size:1rem; font-weight:600; line-height:1.2}
+.pick .pid .star{color:var(--streak); font-size:.85em; margin-left:.2em}
+.pick .pnm{font-size:.76rem; color:var(--muted); line-height:1.2}
+.pick .pst{font-size:.72rem; color:var(--muted); font-variant-numeric:tabular-nums}
+.pick .pst.ok{color:var(--good); font-weight:600}
+
+.card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:20px 18px; box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.eyebrow{font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:600}
+.prompt{margin:.2rem 0 0; font-size:.92rem; color:var(--muted)}
+.problem{font-family:var(--font-math); font-size:clamp(1.45rem,5.6vw,2.2rem); line-height:1.35; margin:.35rem 0 .1rem; overflow-x:auto; padding-bottom:.15rem}
+.problem .cap{display:block; font-family:var(--font-body); font-size:1rem; color:var(--muted); margin-top:.3rem; text-align:center}
+.problem .cap .mth{font-family:var(--font-math); font-size:1.15em; color:var(--ink)}
+sup{font-size:.62em; line-height:0; vertical-align:.5em}
+var{font-family:var(--font-math); font-style:italic}
+.frac{display:inline-flex; flex-direction:column; align-items:stretch; vertical-align:middle; line-height:1.15; text-align:center; font-size:.92em; margin:0 .08em}
+.frac>.nu{padding:0 .25em .06em; border-bottom:1.5px solid currentColor}
+.frac>.de{padding:.06em .25em 0}
+
+.recipe{margin-top:14px; border:1px solid var(--streak); background:var(--streak-soft); border-radius:8px; padding:11px 14px}
+.recipe .lbl{font-size:.74rem; text-transform:uppercase; letter-spacing:.08em; font-weight:700; color:var(--streak); margin:0}
+.recipe ol{margin:.35rem 0 .1rem; padding-left:1.3rem}
+.recipe li{margin:.2rem 0; font-size:.93rem}
+.recipe li .mth{font-family:var(--font-math); font-size:1.08em}
+
+.meter{margin-top:16px; padding-top:14px; border-top:1px solid var(--line)}
+.meterhead{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
+.meterlabel{font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:600}
+.meterstat{font-size:.8rem; color:var(--muted); font-variant-numeric:tabular-nums}
+.dots{display:flex; gap:5px; margin-top:8px}
+.dot{flex:1 1 0; min-width:0; height:9px; border-radius:99px; background:var(--paper-2); border:1px solid var(--line)}
+.dot.on{background:var(--streak); border-color:var(--streak)}
+
+.answerrow{display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; align-items:center}
+.alab{font-family:var(--font-math); font-size:1.35rem; align-self:center; white-space:nowrap}
+input[type=text]{
+  flex:1 1 160px; min-width:0; font-family:var(--font-math); font-size:1.35rem;
+  padding:.5rem .65rem; border:1.5px solid var(--line); border-radius:8px;
+  background:var(--paper-2); color:var(--ink);
+}
+input[type=text].small{flex:0 1 5.5rem; width:5.5rem; text-align:center}
+input[type=text]:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent)}
+.btn{font:inherit; font-weight:600; font-size:.95rem; padding:.55rem 1.1rem; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:var(--paper); cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn.ghost:hover{background:var(--accent-soft); filter:none}
+.btn.warm{background:transparent; color:var(--streak); border-color:var(--streak)}
+.btn.warm:hover{background:var(--streak-soft); filter:none}
+.btn:focus-visible,.seg button:focus-visible,.themebtn:focus-visible,.pick:focus-visible,.linky:focus-visible,.keys button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.keys{display:flex; gap:6px; margin-top:8px; align-items:center; flex-wrap:wrap}
+.keys button{font-family:var(--font-math); font-size:1rem; min-width:2.1rem; height:2.1rem; padding:0 .4rem; border:1px solid var(--line); background:var(--paper-2); color:var(--ink); border-radius:7px; cursor:pointer}
+.keys button.pow{color:var(--accent); border-color:var(--accent); background:var(--accent-soft)}
+.keys .hint{font-family:var(--font-body); font-size:.78rem; color:var(--muted); margin-left:4px}
+.preview{margin-top:8px; font-size:.82rem; color:var(--muted); min-height:1.6em}
+.preview .plab{text-transform:uppercase; letter-spacing:.08em; font-weight:600; font-size:.72rem}
+.preview .pv{font-family:var(--font-math); font-size:1.3rem; color:var(--ink)}
+
+.fb{margin-top:14px; border-radius:8px; padding:12px 14px; font-size:.94rem; border:1px solid var(--line); background:var(--paper-2)}
+.fb.good{background:var(--good-soft); border-color:var(--good)}
+.fb.bad{background:var(--bad-soft); border-color:var(--bad)}
+.fb.neutral{background:var(--accent-soft); border-color:var(--accent)}
+.fb.solo{background:var(--streak-soft); border-color:var(--streak)}
+.fb .mth{font-family:var(--font-math); font-size:1.15em}
+.fb p{margin:.3rem 0}
+.fb ol{margin:.4rem 0 .1rem; padding-left:1.4rem}
+.fb li{font-size:.94rem; margin:.45rem 0}
+.fb .se{display:block; font-family:var(--font-math); font-size:1.15rem; margin-top:.1rem; overflow-x:auto}
+.fb .lbl{font-family:var(--font-body); font-size:.76rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-weight:600; margin-top:0}
+.actions{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+
+.how{margin-top:28px; background:var(--accent-soft); border:1px solid var(--accent); border-radius:10px; padding:15px 17px}
+.how h2{font-family:var(--font-display); font-weight:500; font-size:1.05rem; margin:0 0 .35rem}
+.how p,.how li{margin:.3rem 0; font-size:.9rem}
+.how ol{margin:.3rem 0; padding-left:1.3rem}
+.how strong{font-weight:600}
+.foot{margin-top:18px; font-size:.82rem; color:var(--muted); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center}
+.linky{background:none; border:0; padding:0; font:inherit; color:var(--accent); text-decoration:underline; cursor:pointer}
+.sitefoot{margin-top:28px; padding-top:16px; border-top:1px solid var(--line); text-align:center}
+.sitefoot p{margin:0; font-family:var(--font-display); font-size:.95rem; color:var(--muted)}
+.sitefoot .who{color:var(--ink); font-weight:500}
+
+/* hnitakerfið */
+.plot svg{display:block; width:100%; max-width:400px; height:auto; margin:0 auto}
+.pl-grid{stroke:var(--line); stroke-width:1}
+.pl-ax{stroke:var(--ink); stroke-width:1.6}
+.pl-arr{fill:var(--ink)}
+.pl-t{fill:var(--muted); font-family:var(--font-body); font-size:10.5px}
+.pl-lab{fill:var(--ink); font-family:var(--font-math); font-size:16px; font-style:italic}
+.pl-ln{stroke:var(--accent); stroke-width:2.4}
+.pl-pt{fill:var(--accent)}
+.pl-ptl{fill:var(--accent); font-family:var(--font-math); font-size:17px; font-weight:600; font-style:italic; paint-order:stroke; stroke:var(--paper); stroke-width:4px; stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){.dot{transition:background .18s ease,border-color .18s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <div>
+      <a class="back" href="../">&larr; Allar æfingar</a>
+      <h1>Yfirlitspróf – stjörnudæmin</h1>
+      <p class="tagline">Dæmin sem eru stjörnumerkt á umferðarljósablaðinu. Veldu dæmi og fáðu uppskrift og hjálp skref fyrir skref ef þú festist. Ný dæmi í hvert skipti.</p>
+    </div>
+    <button class="themebtn" id="themebtn" type="button">Ljós / dökk</button>
+  </div>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Hluti">
+      <button type="button" id="mode-learn" aria-pressed="true">Æfingahluti</button>
+      <button type="button" id="mode-drill" aria-pressed="false">Eins og á prófi</button>
+    </div>
+  </div>
+  <p class="modenote" id="modenote"></p>
+
+  <div class="picker" id="picker" role="group" aria-label="Veldu dæmi"></div>
+
+  <div class="card">
+    <div class="eyebrow" id="lvlname"></div>
+    <p class="prompt" id="prompt"></p>
+    <div class="problem" id="problem" aria-live="polite"></div>
+
+    <div class="recipe" id="recipe" hidden></div>
+
+    <div class="meter">
+      <div class="meterhead">
+        <span class="meterlabel" id="meterlabel"></span>
+        <span class="meterstat" id="meterstat"></span>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <div class="answerrow" id="answerrow"></div>
+    <div class="keys" id="keys"></div>
+    <div class="preview" id="preview"></div>
+
+    <div class="fb" id="fb" hidden></div>
+    <div class="actions" id="actions"></div>
+  </div>
+
+  <div class="how">
+    <h2>Svona notar þú vefinn</h2>
+    <ol>
+      <li>Veldu dæmi sem er <strong>gult eða rautt</strong> á umferðarljósablaðinu þínu.</li>
+      <li>Reyndu fyrst sjálf(ur). Ef þú festist: smelltu á <strong>Uppskrift</strong> til að sjá skrefin.</li>
+      <li>Enn föst/fastur? Smelltu á <strong>Næsta skref</strong>. Þá færðu eitt skref í einu, reiknað með tölunum í dæminu þínu.</li>
+      <li>Ef þú skoðar alla lausnina færðu strax nýtt dæmi sem þú <strong>reiknar sjálf(ur) án hjálpar</strong>. Það er þannig sem þú lærir.</li>
+      <li>Þegar þú ert orðin(n) örugg(ur): farðu í <strong>Eins og á prófi</strong> og reyndu að ná tíu rétt í röð.</li>
+    </ol>
+  </div>
+
+  <div class="foot">
+    <span id="footstat"></span>
+    <button class="linky" id="reset" type="button">Hreinsa mína stöðu</button>
+  </div>
+
+  <footer class="sitefoot">
+    <p><span class="who">Gyða</span> stærðfræðikennari við FÁ</p>
+  </footer>
+</div>
+
+<script>
+/* Dæmavél fyrir yfirlitspróf STÆR1GR05 – stjörnudæmin */
+const Eng = (() => {
+  // ---------- Brot (nákvæmur reikningur) ----------
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };
+  const lcm = (a, b) => a / gcd(a, b) * b;
+  function F(n, d = 1) { if (d === 0) throw new Error('deilt með 0'); if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; }
+  const toF = v => (typeof v === 'object' ? v : F(v));
+  const add = (a, b) => F(a.n * b.d + b.n * a.d, a.d * b.d);
+  const sub = (a, b) => F(a.n * b.d - b.n * a.d, a.d * b.d);
+  const mul = (a, b) => F(a.n * b.n, a.d * b.d);
+  const div = (a, b) => F(a.n * b.d, a.d * b.n);
+  const neg = a => F(-a.n, a.d);
+  const isZ = a => a.n === 0;
+  const eq = (a, b) => a.n === b.n && a.d === b.d;
+  const ZERO = F(0), ONE = F(1);
+
+  function fmtNum(f) {
+    f = toF(f);
+    const s = f.n < 0 ? '−' : '';
+    const n = Math.abs(f.n), d = f.d;
+    let dd = d; while (dd % 2 === 0) dd /= 2; while (dd % 5 === 0) dd /= 5;
+    if (dd === 1) {
+      let p = 1, k = 0; while (p % d !== 0) { p *= 10; k++; }
+      let str = String(n * (p / d));
+      if (k > 0) { str = str.padStart(k + 1, '0'); str = str.slice(0, -k) + ',' + str.slice(-k); }
+      return s + str;
+    }
+    return s + n + '/' + d;
+  }
+
+  // ---------- HTML fyrir stærðfræði ----------
+  const V = s => '<var>' + s + '</var>';
+  const SUP = e => '<sup>' + e + '</sup>';
+  const pw = (b, e) => (e === 1 ? V(b) : V(b) + SUP(e));
+  const fr = (n, d) => '<span class="frac"><span class="nu">' + n + '</span><span class="de">' + d + '</span></span>';
+  const n = v => fmtNum(toF(v));                                   // tala með réttu mínustákni
+  const nH = v => { const f = toF(v); return f.d === 1 ? fmtNum(f) : (f.n < 0 ? '−' : '') + fr(Math.abs(f.n), f.d); };
+  const pN = v => { const f = toF(v); return f.n < 0 ? '(' + nH(f) + ')' : nH(f); };   // sviga utan um neikvæðar tölur
+  const sg = v => (v < 0 ? ' − ' : ' + ') + Math.abs(v);               // " + 5" eða " − 5"
+  const xT = a => (a === 1 ? V('x') : a === -1 ? '−' + V('x') : n(a) + V('x'));
+
+  // liður c·x^i·y^j  ->  {neg, body}
+  function monoParts(c, i, j) {
+    c = toF(c);
+    const vars = (i ? pw('x', i) : '') + (j ? pw('y', j) : '');
+    const a = F(Math.abs(c.n), c.d);
+    let body;
+    if (!vars) body = nH(a);
+    else if (a.d > 1) body = fr((a.n === 1 ? '' : a.n) + vars, a.d);
+    else body = (a.n === 1 ? '' : a.n) + vars;
+    return { neg: c.n < 0, body };
+  }
+  // terms: [[c, i, j], ...] í þeirri röð sem á að sýna
+  function polyH(terms) {
+    const t = terms.filter(x => !isZ(toF(x[0])));
+    if (!t.length) return '0';
+    return t.map((x, k) => { const p = monoParts(x[0], x[1] || 0, x[2] || 0); return k === 0 ? (p.neg ? '−' : '') + p.body : (p.neg ? ' − ' : ' + ') + p.body; }).join('');
+  }
+
+  // ---------- Margliður sem Map: "i,j" -> brot ----------
+  const P = {
+    c: v => new Map([['0,0', toF(v)]]),
+    v: (x) => new Map([[x === 'x' ? '1,0' : '0,1', ONE]]),
+    clean: p => { for (const [k, v] of p) if (isZ(v)) p.delete(k); return p; },
+    add: (p, q) => { const r = new Map(p); for (const [k, v] of q) r.set(k, add(r.get(k) || ZERO, v)); return P.clean(r); },
+    neg: p => { const r = new Map(); for (const [k, v] of p) r.set(k, neg(v)); return r; },
+    mul: (p, q) => {
+      const r = new Map();
+      for (const [k1, v1] of p) for (const [k2, v2] of q) {
+        const [a, b] = k1.split(',').map(Number), [c, d] = k2.split(',').map(Number);
+        const k = (a + c) + ',' + (b + d); r.set(k, add(r.get(k) || ZERO, mul(v1, v2)));
+      }
+      return P.clean(r);
+    },
+    isConst: p => [...p.keys()].every(k => k === '0,0'),
+    constVal: p => p.get('0,0') || ZERO,
+    eq: (p, q) => { P.clean(p); P.clean(q); if (p.size !== q.size) return false; for (const [k, v] of p) { const w = q.get(k); if (!w || !eq(v, w)) return false; } return true; },
+    fromTerms: ts => { const r = new Map(); for (const [c, i, j] of ts) { const k = (i || 0) + ',' + (j || 0); r.set(k, add(r.get(k) || ZERO, toF(c))); } return P.clean(r); },
+  };
+
+  // ---------- Túlka svar nemanda sem margliðu ----------
+  const SUPMAP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+  function normExpr(s) {
+    s = String(s).replace(/\s+/g, '').replace(/[−–—]/g, '-').replace(/[·×∙•]/g, '*').replace(/,/g, '.').replace(/^=/, '');
+    s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^' + [...m].map(c => SUPMAP[c]).join(''));
+    return s.toLowerCase();
+  }
+  function parsePoly(raw) {
+    const s = normExpr(raw);
+    if (!s) return null;
+    const toks = s.match(/\d+\.?\d*|\.\d+|[xy]|[-+*/^()]|./g);
+    let i = 0;
+    const peek = () => toks[i], next = () => toks[i++];
+    const isNum = t => t !== undefined && /^[\d.]/.test(t);
+    const startsFactor = t => t !== undefined && (isNum(t) || t === 'x' || t === 'y' || t === '(');
+    function numF(t) { const [a, b = ''] = t.split('.'); return F(parseInt((a || '0') + b, 10), 10 ** b.length); }
+    function atom() {
+      const t = next();
+      if (t === undefined) throw 0;
+      if (isNum(t)) return P.c(numF(t));
+      if (t === 'x' || t === 'y') return P.v(t);
+      if (t === '(') { const v = expr(); if (next() !== ')') throw 0; return v; }
+      throw 0;
+    }
+    function expo() {
+      let v;
+      if (peek() === '(') { next(); v = expr(); if (next() !== ')') throw 0; }
+      else if (isNum(peek())) v = P.c(numF(next()));
+      else throw 0;
+      if (!P.isConst(v)) throw 0;
+      const f = P.constVal(v); if (f.d !== 1 || f.n < 0 || f.n > 30) throw 0;
+      return f.n;
+    }
+    function power() {
+      let b = atom();
+      if (peek() === '^') { next(); const e = expo(); let r = P.c(1); for (let k = 0; k < e; k++) r = P.mul(r, b); b = r; }
+      return b;
+    }
+    function unary() {
+      if (peek() === '-') { next(); return P.neg(unary()); }
+      if (peek() === '+') { next(); return unary(); }
+      return power();
+    }
+    function term() {
+      let v = unary();
+      for (;;) {
+        const t = peek();
+        if (t === '*') { next(); v = P.mul(v, unary()); }
+        else if (t === '/') { next(); const d = unary(); if (!P.isConst(d) || isZ(P.constVal(d))) throw 0; v = P.mul(v, P.c(div(ONE, P.constVal(d)))); }
+        else if (startsFactor(t)) v = P.mul(v, power());
+        else break;
+      }
+      return v;
+    }
+    function expr() {
+      let v = term();
+      while (peek() === '+' || peek() === '-') { const o = next(); const t = term(); v = o === '+' ? P.add(v, t) : P.add(v, P.neg(t)); }
+      return v;
+    }
+    try { const v = expr(); if (i !== toks.length) return null; return v; } catch (e) { return null; }
+  }
+
+  // Tala (heiltala, tugabrot með kommu eða almennt brot; mínus má vera hvar sem er í brotinu)
+  function strF(s) {
+    const negS = s[0] === '-'; if (negS) s = s.slice(1);
+    const [a, b = ''] = s.split('.');
+    const v = parseInt((a || '0') + b, 10);
+    return F(negS ? -v : v, 10 ** b.length);
+  }
+  function parseNum(s) {
+    s = String(s).replace(/\s+/g, '').replace(/^[a-z]=/i, '').replace(/[−–]/g, '-').replace(/,/g, '.');
+    if (!s) return null;
+    const m = s.match(/^\(?(-?\d*\.?\d+)\)?\/\(?(-?\d*\.?\d+)\)?$/);
+    if (m) { const b = strF(m[2]); if (isZ(b)) return null; return div(strF(m[1]), b); }
+    if (/^-?\d*\.?\d+$/.test(s)) return strF(s);
+    return null;
+  }
+  // Er í svarinu almennt brot sem má stytta?
+  function canReduce(raw) {
+    const m = String(raw).replace(/\s+/g, '').replace(/[−–]/g, '-').match(/(\d+)[xy]?(?:\^\d+)?\/\(?-?(\d+)/);
+    return !!(m && gcd(+m[1], +m[2]) > 1);
+  }
+
+  // ---------- Slembirafall ----------
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const nz = (a, b) => { let v; do { v = ri(a, b); } while (v === 0); return v; };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const chance = p => Math.random() < p;
+  const og = arr => (arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' og ' + arr[arr.length - 1]);
+
+  // ---------- Hnitakerfi ----------
+  let plotN = 0;
+  function plotH(pts, line) {
+    plotN++;
+    const R = 8, u = 24, pad = 22, W = 2 * R * u + 2 * pad;
+    const X = v => pad + (v + R) * u, Y = v => pad + (R - v) * u;
+    let h = '<div class="plot"><svg viewBox="0 0 ' + W + ' ' + W + '" role="img" aria-label="Hnitakerfi">';
+    for (let k = -R; k <= R; k++) {
+      h += '<line class="pl-grid" x1="' + X(k) + '" y1="' + Y(-R) + '" x2="' + X(k) + '" y2="' + Y(R) + '"/>';
+      h += '<line class="pl-grid" x1="' + X(-R) + '" y1="' + Y(k) + '" x2="' + X(R) + '" y2="' + Y(k) + '"/>';
+    }
+    h += '<line class="pl-ax" x1="' + (X(-R) - 8) + '" y1="' + Y(0) + '" x2="' + (X(R) + 8) + '" y2="' + Y(0) + '"/>';
+    h += '<line class="pl-ax" x1="' + X(0) + '" y1="' + (Y(-R) + 8) + '" x2="' + X(0) + '" y2="' + (Y(R) - 8) + '"/>';
+    const ax = X(R) + 14, ay = Y(R) - 14;
+    h += '<path class="pl-arr" d="M' + ax + ' ' + Y(0) + ' l-9 -4.5 v9 z"/><path class="pl-arr" d="M' + X(0) + ' ' + ay + ' l-4.5 9 h9 z"/>';
+    h += '<text class="pl-lab" x="' + (ax - 2) + '" y="' + (Y(0) + 18) + '" text-anchor="end">x</text>';
+    h += '<text class="pl-lab" x="' + (X(0) - 10) + '" y="' + (ay + 8) + '" text-anchor="end">y</text>';
+    for (let k = -R + 1; k < R; k++) {
+      if (k === 0) continue;
+      h += '<line class="pl-ax" x1="' + X(k) + '" y1="' + (Y(0) - 3) + '" x2="' + X(k) + '" y2="' + (Y(0) + 3) + '"/>';
+      h += '<line class="pl-ax" x1="' + (X(0) - 3) + '" y1="' + Y(k) + '" x2="' + (X(0) + 3) + '" y2="' + Y(k) + '"/>';
+      h += '<text class="pl-t" x="' + X(k) + '" y="' + (Y(0) + 14) + '" text-anchor="middle">' + n(k) + '</text>';
+      h += '<text class="pl-t" x="' + (X(0) - 6) + '" y="' + (Y(k) + 3.5) + '" text-anchor="end">' + n(k) + '</text>';
+    }
+    h += '<text class="pl-t" x="' + (X(0) - 6) + '" y="' + (Y(0) + 14) + '" text-anchor="end">0</text>';
+    if (line) {
+      const [A, B] = pts, m = (B.y - A.y) / (B.x - A.x), yy = x => A.y + m * (x - A.x);
+      h += '<clipPath id="cp' + plotN + '"><rect x="' + X(-R) + '" y="' + Y(R) + '" width="' + (2 * R * u) + '" height="' + (2 * R * u) + '"/></clipPath>';
+      h += '<line class="pl-ln" clip-path="url(#cp' + plotN + ')" x1="' + X(-R) + '" y1="' + Y(yy(-R)) + '" x2="' + X(R) + '" y2="' + Y(yy(R)) + '"/>';
+    }
+    for (const p of pts) {
+      h += '<circle class="pl-pt" cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="5.5"/>';
+      const right = p.x >= 0 ? 1 : -1;
+      h += '<text class="pl-ptl" x="' + (X(p.x) + 9 * right) + '" y="' + (Y(p.y) - 8) + '" text-anchor="' + (right > 0 ? 'start' : 'end') + '">' + p.l + '</text>';
+    }
+    return h + '</svg></div>';
+  }
+  const ptT = (l, x, y) => l + ' = (' + n(x) + ', ' + n(y) + ')';
+  function lineH(h, k) {
+    h = toF(h);
+    let s = V('y') + ' = ';
+    if (eq(h, ONE)) s += V('x'); else if (eq(h, F(-1))) s += '−' + V('x');
+    else if (h.d > 1) s += (h.n < 0 ? '−' : '') + fr(Math.abs(h.n), h.d) + V('x');
+    else s += n(h) + V('x');
+    if (k !== 0) s += sg(k);
+    return s;
+  }
+
+  // ---------- Dæmagerðir ----------
+  const T = [];
+
+  T.push({ id: '1a', nm: 'Reikniregla', w: 1, prompt: 'Reiknaðu og sýndu öll skref.', kind: 'num', pre: '=', keys: 'int',
+    recipe: ['<strong>Svigar</strong> fyrst – reiknaðu inni í svigunum.', 'Inni í svigunum: <strong>margföldun og deiling</strong> á undan samlagningu.', 'Svo margföldun og deiling utan sviga – frá vinstri til hægri.', 'Síðast <strong>samlagning og frádráttur</strong>.'],
+    gen() {
+      let a, b, c, d, f, q, g, h, plus, S1, S2, Pv, R;
+      do {
+        a = ri(2, 6); b = ri(1, 9); c = ri(2, 5); d = ri(2, 5); f = ri(2, 6); q = ri(2, 9); g = ri(2, 5); h = ri(2, 5); plus = chance(0.2);
+        S1 = b + c * d; S2 = q + g * h; Pv = a * S1; R = plus ? Pv + S2 : Pv - S2;
+      } while (R <= 0 || R > 150);
+      const op = plus ? ' + ' : ' − ';
+      return {
+        html: a + '(' + b + ' + ' + c + ' · ' + d + ')' + op + '(' + (q * f) + ' : ' + f + ' + ' + g + ' · ' + h + ')',
+        sol: F(R),
+        steps: [
+          { t: 'Byrjum inni í svigunum. Þar er margföldun og deiling á undan samlagningu.', m: '= ' + a + '(' + b + ' + ' + (c * d) + ')' + op + '(' + q + ' + ' + (g * h) + ')' },
+          { t: 'Leggjum saman inni í svigunum.', m: '= ' + a + ' · ' + S1 + op + S2 },
+          { t: 'Margföldum áður en við ' + (plus ? 'leggjum saman' : 'drögum frá') + '.', m: '= ' + Pv + op + S2 },
+          { t: plus ? 'Leggjum saman.' : 'Drögum frá.', m: '= ' + R },
+        ],
+      };
+    } });
+
+  T.push({ id: '2a', nm: 'Margfalda veldi', w: 1, prompt: 'Einfaldaðu eins mikið og hægt er.', kind: 'poly', pre: '=', keys: 'mono',
+    recipe: ['Margfaldaðu <strong>tölurnar</strong> fyrir framan saman.', 'Sama grunntala: <strong>leggðu saman veldisvísana</strong>. <span class="mth">' + pw('x', 'a') + ' · ' + pw('x', 'b') + ' = ' + pw('x', 'a+b') + '</span>', 'Mundu: <span class="mth">' + V('x') + '</span> er það sama og <span class="mth">' + V('x') + SUP(1) + '</span>, og engin tala fyrir framan þýðir 1.'],
+    gen() {
+      let cs; do { cs = [ri(1, 5), ri(1, 5), ri(1, 5)]; } while (cs.filter(c => c > 1).length < 2);
+      const ns = [ri(1, 7), ri(1, 7), ri(1, 7)];
+      const C = cs[0] * cs[1] * cs[2], N = ns[0] + ns[1] + ns[2];
+      const tm = (c, e) => (c === 1 ? '' : c) + pw('x', e);
+      const extra = (ns.includes(1) ? ' Mundu að ' + V('x') + ' = ' + V('x') + SUP(1) + '.' : '') + (cs.includes(1) ? ' Engin tala fyrir framan þýðir 1.' : '');
+      return {
+        html: cs.map((c, k) => tm(c, ns[k])).join(' · '),
+        sol: P.fromTerms([[C, N, 0]]),
+        steps: [
+          { t: 'Margföldum tölurnar saman og leggjum saman veldisvísana – grunntalan er alls staðar ' + V('x') + '.' + extra, m: '= (' + cs.join(' · ') + ') · ' + V('x') + SUP(ns.join(' + ')) },
+          { t: 'Reiknum.', m: '= ' + C + pw('x', N) },
+        ],
+      };
+    } });
+
+  T.push({ id: '2b', nm: 'Veldi af sviga og deiling', w: 1, prompt: 'Einfaldaðu eins mikið og hægt er.', kind: 'poly', pre: '=', keys: 'mono2',
+    recipe: ['<strong>Veldi af sviga:</strong> veldisvísirinn utan sviga margfaldast við <strong>alla</strong> veldisvísa inni í sviganum. <span class="mth">(' + pw('x', 'a') + ')' + SUP('b') + ' = ' + pw('x', 'a·b') + '</span>', '<strong>Deiling:</strong> dragðu veldisvísinn niðri frá veldisvísinum uppi. <span class="mth">' + fr(pw('x', 'a'), pw('x', 'b')) + ' = ' + pw('x', 'a−b') + '</span>', 'Mundu: <span class="mth">' + V('x') + SUP(1) + ' = ' + V('x') + '</span> og <span class="mth">' + V('x') + SUP(0) + ' = 1</span>.'],
+    gen() {
+      const p = ri(2, 4), a = ri(1, 4), b = ri(1, 4), AP = a * p, BP = b * p, c = ri(1, AP - 1), d = ri(1, BP);
+      const XE = AP - c, YE = BP - d;
+      const bot = pw('x', c) + pw('y', d);
+      const res = pw('x', XE) + (YE ? pw('y', YE) : '');
+      let tail = '';
+      if (YE === 0) tail += ' ' + V('y') + SUP(0) + ' = 1, svo ' + V('y') + ' hverfur.';
+      if (XE === 1 || YE === 1) tail += ' Veldisvísinn 1 þarf ekki að skrifa.';
+      return {
+        html: fr('(' + pw('x', a) + ' · ' + pw('y', b) + ')' + SUP(p), bot),
+        sol: P.fromTerms([[1, XE, YE]]),
+        steps: [
+          { t: 'Veldi af sviga: margföldum veldisvísinn ' + p + ' við hvern veldisvísi inni í sviganum.', m: '= ' + fr(V('x') + SUP(a + '·' + p) + V('y') + SUP(b + '·' + p), bot) + ' = ' + fr(pw('x', AP) + pw('y', BP), bot) },
+          { t: 'Deiling: drögum veldisvísinn niðri frá veldisvísinum uppi.', m: '= ' + V('x') + SUP(AP + '−' + c) + V('y') + SUP(BP + '−' + d) },
+          { t: 'Reiknum.' + tail, m: '= ' + res },
+        ],
+      };
+    } });
+
+  T.push({ id: '3a', nm: 'Margfalda tölu inn í sviga', w: 1, prompt: 'Margfaldaðu og einfaldaðu eins og hægt er.', kind: 'poly', pre: '=', keys: 'poly',
+    recipe: ['Margfaldaðu töluna (eða x-liðinn) fyrir framan sviga inn í <strong>hvern</strong> lið í sviganum.', 'Passaðu formerkin: <span class="mth">−3(' + V('x') + ' − 4) = −3' + V('x') + ' + 12</span>', '<strong>Safnaðu saman líkum liðum:</strong> ' + pw('x', 2) + ' með ' + pw('x', 2) + ', ' + V('x') + ' með ' + V('x') + ', tölur með tölum.'],
+    gen() {
+      let p, q, m, x2neg, s, sneg, t, mm, sm, A, B, Cc;
+      do {
+        p = ri(2, 5); q = nz(-6, 6); m = ri(1, 5); x2neg = chance(0.75); s = ri(2, 5); sneg = chance(0.75); t = nz(-6, 6);
+        mm = x2neg ? -m : m; sm = sneg ? -s : s; A = p + mm; B = p * q + sm; Cc = sm * t;
+      } while (A <= 0 || B === 0);
+      return {
+        html: p + V('x') + '(' + V('x') + sg(q) + ')' + (x2neg ? ' − ' : ' + ') + (m === 1 ? '' : m) + pw('x', 2) + (sneg ? ' − ' : ' + ') + s + '(' + V('x') + sg(t) + ')',
+        sol: P.fromTerms([[A, 2, 0], [B, 1, 0], [Cc, 0, 0]]),
+        steps: [
+          { t: 'Margföldum inn í svigana.' + (sneg ? ' Mínus fyrir framan ' + s + ' breytir formerki beggja liðanna inni í sviganum.' : ''), m: '= ' + polyH([[p, 2], [p * q, 1], [mm, 2], [sm, 1], [sm * t, 0]]) },
+          { t: 'Söfnum saman líkum liðum: ' + pw('x', 2) + ' með ' + pw('x', 2) + ', ' + V('x') + ' með ' + V('x') + ' og tölur með tölum.', m: '= ' + polyH([[A, 2], [B, 1], [Cc, 0]]) },
+        ],
+      };
+    } });
+
+  T.push({ id: '3b', nm: 'Margfalda saman tvo sviga', w: 1, prompt: 'Margfaldaðu og einfaldaðu eins og hægt er.', kind: 'poly', pre: '=', keys: 'poly',
+    recipe: ['Hver liður í fyrri sviganum margfaldast við hvern lið í þeim seinni – <strong>fjórar margfaldanir</strong>.', 'Passaðu formerkin: mínus sinnum mínus er plús.', '<strong>Safnaðu saman</strong> x-liðunum.'],
+    gen() {
+      let a, b; do { a = nz(-9, 9); b = nz(-9, 9); } while (a + b === 0);
+      return {
+        html: '(' + V('x') + sg(a) + ')(' + V('x') + sg(b) + ')',
+        sol: P.fromTerms([[1, 2, 0], [a + b, 1, 0], [a * b, 0, 0]]),
+        steps: [
+          { t: 'Margföldum hvern lið í fyrri sviganum við hvern lið í þeim seinni – fjórar margfaldanir.', m: '= ' + V('x') + ' · ' + V('x') + ' + ' + V('x') + ' · ' + pN(b) + ' + ' + pN(a) + ' · ' + V('x') + ' + ' + pN(a) + ' · ' + pN(b) },
+          { t: 'Reiknum hverja margföldun.' + (a < 0 && b < 0 ? ' Mínus sinnum mínus er plús.' : ''), m: '= ' + polyH([[1, 2], [b, 1], [a, 1], [a * b, 0]]) },
+          { t: 'Söfnum saman x-liðunum.', m: '= ' + polyH([[1, 2], [a + b, 1], [a * b, 0]]) },
+        ],
+      };
+    } });
+
+  T.push({ id: '6', nm: 'Samnefnari', w: 2, prompt: 'Leggðu saman og einfaldaðu eins og hægt er.', kind: 'poly', pre: '=', keys: 'frac',
+    recipe: ['Finndu <strong>minnsta samnefnara</strong>: minnstu tölu sem allir nefnararnir ganga upp í.', '<strong>Lengdu</strong> hvert brot: margfaldaðu teljara og nefnara með sömu tölu.', 'Leggðu saman og dragðu frá <strong>teljurunum</strong>. Nefnarinn helst.', 'Styttu ef hægt er.'],
+    gen() {
+      const DEN = [2, 3, 4, 5, 6, 8];
+      let ds, L, ns, sg3, tot;
+      for (;;) {
+        ds = [pick(DEN), pick(DEN), pick(DEN)];
+        if (new Set(ds).size < 2) continue;
+        L = ds.reduce(lcm); if (L > 24) continue;
+        ns = ds.map(d => (chance(0.25) ? d * ri(1, 3) : ri(1, 9)));
+        sg3 = pick([[1, 1, -1], [1, 1, -1], [1, -1, 1], [1, -1, -1]]);
+        tot = ns.reduce((s, v, k) => s + sg3[k] * v * (L / ds[k]), 0);
+        if (tot !== 0) break;
+      }
+      const ks = ds.map(d => L / d);
+      const fx = (v, d) => fr((v === 1 ? '' : v) + V('x'), d);
+      const row = (vals, dens) => vals.map((v, k) => (k === 0 ? '' : (sg3[k] > 0 ? ' + ' : ' − ')) + fx(v, dens[k])).join('');
+      const c = F(tot, L);
+      const resH = polyH([[c, 1]]);
+      const numer = ns.map((v, k) => (k === 0 ? '' : (sg3[k] > 0 ? ' + ' : ' − ')) + (v * ks[k]) + V('x')).join('');
+      const steps = [
+        { t: 'Finnum minnsta samnefnara: minnstu tölu sem ' + og(ds.map(String)) + ' ganga allar upp í.', m: 'Samnefnari: ' + L },
+        { t: 'Lengjum hvert brot svo nefnarinn verði ' + L + ': margföldum teljara og nefnara með ' + og(ks.map(String)) + '.', m: '= ' + row(ns.map((v, k) => v * ks[k]), [L, L, L]) },
+        { t: 'Leggjum saman og drögum frá teljurunum. Nefnarinn helst.', m: '= ' + fr(numer, L) + ' = ' + polyH([[F(tot, 1), 1]]).replace(/^(−?)(.*)$/, (q, s, b) => s + fr(b, L)) },
+      ];
+      if (c.d !== L) steps.push({ t: 'Styttum brotið.', m: '= ' + resH });
+      return { html: row(ns, ds), sol: P.fromTerms([[c, 1, 0]]), steps };
+    } });
+
+  T.push({ id: '7a', nm: 'Jafna með x báðum megin', w: 1, prompt: 'Leystu jöfnuna fyrir x.', kind: 'num', pre: 'x =', keys: 'num',
+    recipe: ['<strong>x-liðir öðrum megin, tölur hinum megin.</strong> Liður sem fer yfir jafnaðarmerkið skiptir um formerki.', 'Leggðu saman hvorum megin.', 'Deildu með tölunni fyrir framan x.', 'Prófaðu: settu x inn í upphaflegu jöfnuna. Báðar hliðar eiga að verða eins.'],
+    gen() {
+      let a, c, x0, b, d;
+      do { a = ri(3, 15); c = ri(1, a - 1); x0 = chance(0.8) ? ri(1, 9) : -ri(1, 6); b = nz(-20, 20); d = (a - c) * x0 + b; } while (d === 0 || Math.abs(d) > 60);
+      const st = [
+        { t: 'Færum ' + xT(c) + ' yfir til vinstri og ' + Math.abs(b) + ' yfir til hægri. Liður sem fer yfir jafnaðarmerkið skiptir um formerki.', m: xT(a) + ' − ' + xT(c) + ' = ' + n(d) + (b > 0 ? ' − ' : ' + ') + Math.abs(b) },
+        { t: 'Leggjum saman hvorum megin.', m: xT(a - c) + ' = ' + n(d - b) },
+      ];
+      if (a - c !== 1) st.push({ t: 'Deilum í báðar hliðar með ' + (a - c) + '.', m: V('x') + ' = ' + n(x0) });
+      st.push({ t: 'Prófun: vinstri hlið verður ' + a + ' · ' + pN(x0) + sg(b) + ' = ' + n(a * x0 + b) + ' og hægri hlið ' + (c === 1 ? '' : c + ' · ') + pN(x0) + sg(d) + ' = ' + n(c * x0 + d) + '. Báðar eins.', m: '' });
+      return { html: xT(a) + sg(b) + ' = ' + xT(c) + sg(d), sol: F(x0), steps: st };
+    } });
+
+  T.push({ id: '7b', nm: 'Jafna með x í nefnara', w: 1, prompt: 'Leystu jöfnuna fyrir x.', kind: 'num', pre: 'x =', keys: 'num',
+    recipe: ['<strong>Margfaldaðu báðar hliðar með x</strong> – þá hverfur brotið.', 'Nú er þetta venjuleg jafna: x-liðir öðrum megin, tölur hinum megin.', 'Deildu með tölunni fyrir framan x. Svarið má vera brot.'],
+    gen() {
+      const b = ri(1, 9), nn = ri(2, 8), xf = F(b, nn - 1);
+      const top = chance(0.7) ? b + ' + ' + V('x') : V('x') + ' + ' + b;
+      const st = [
+        { t: 'Margföldum báðar hliðar með ' + V('x') + ' – þá hverfur brotið.', m: top + ' = ' + nn + V('x') },
+        { t: 'Færum ' + V('x') + ' yfir til hægri (það skiptir um formerki).', m: b + ' = ' + nn + V('x') + ' − ' + V('x') + ' = ' + xT(nn - 1) },
+      ];
+      if (nn - 1 !== 1) st.push({ t: 'Deilum í báðar hliðar með ' + (nn - 1) + '.', m: V('x') + ' = ' + nH(xf) });
+      else st.push({ t: 'Skrifum svarið með ' + V('x') + ' vinstra megin.', m: V('x') + ' = ' + b });
+      return { html: fr(top, V('x')) + ' = ' + nn, sol: xf, steps: st };
+    } });
+
+  T.push({ id: '8a', nm: 'Krossmargföldun', w: 1, prompt: 'Leystu jöfnuna fyrir x.', kind: 'num', pre: 'x =', keys: 'num',
+    recipe: ['<strong>Krossmargfaldaðu:</strong> <span class="mth">' + fr('a', 'b') + ' = ' + fr('c', 'd') + '</span> verður <span class="mth">a · d = b · c</span>', 'Margfaldaðu inn í svigana.', 'Leystu eins og venjulega jöfnu (eins og 7a). Svarið má vera brot.'],
+    gen() {
+      let p, q, a, b, xf;
+      for (;;) {
+        p = ri(2, 9); q = ri(2, 9); if (p === q) continue;
+        a = nz(-6, 6); b = nz(-6, 6); if (a === b) continue;
+        xf = F(q * a - p * b, p - q);
+        if (eq(xf, F(-a)) || eq(xf, F(-b))) continue;
+        if (Math.abs(xf.n / xf.d) > 20) continue;
+        if (xf.d !== 1 && chance(0.6)) continue;
+        break;
+      }
+      const st = [
+        { t: 'Krossmargföldum: teljarinn vinstra megin sinnum nefnarinn hægra megin = nefnarinn vinstra megin sinnum teljarinn hægra megin.', m: p + '(' + V('x') + sg(b) + ') = ' + q + '(' + V('x') + sg(a) + ')' },
+        { t: 'Margföldum inn í svigana.', m: xT(p) + sg(p * b) + ' = ' + xT(q) + sg(q * a) },
+      ];
+      if (p > q) {
+        st.push({ t: 'Færum x-liðina vinstra megin og tölurnar hægra megin.', m: xT(p - q) + ' = ' + n(q * a - p * b) });
+        if (p - q !== 1) st.push({ t: 'Deilum í báðar hliðar með ' + (p - q) + '.', m: V('x') + ' = ' + nH(xf) });
+      } else {
+        st.push({ t: 'Færum x-liðina hægra megin og tölurnar vinstra megin.', m: n(p * b - q * a) + ' = ' + xT(q - p) });
+        st.push({ t: q - p !== 1 ? 'Deilum í báðar hliðar með ' + (q - p) + '.' : 'Skrifum svarið með ' + V('x') + ' vinstra megin.', m: V('x') + ' = ' + nH(xf) });
+      }
+      return { html: fr(p, V('x') + sg(a)) + ' = ' + fr(q, V('x') + sg(b)), sol: xf, steps: st };
+    } });
+
+  T.push({ id: '10a', nm: 'Hnit punkts', w: 1, prompt: 'Hver eru hnit punktsins P?', kind: 'point', keys: 'int',
+    recipe: ['<strong>Fyrst til hliðar</strong> (x): til hægri er plús, til vinstri er mínus.', '<strong>Svo upp eða niður</strong> (y): upp er plús, niður er mínus.', 'Skrifaðu (x, y). Fyrst gengur maður inn í húsið, svo upp stigann.'],
+    gen() {
+      let x, y; do { x = ri(-7, 7); y = ri(-7, 7); } while ((x === 0 && y === 0) || ((x === 0 || y === 0) && chance(0.75)));
+      return {
+        html: plotH([{ x, y, l: 'P' }]),
+        sol: [F(x), F(y)],
+        steps: [
+          { t: x === 0 ? 'Fyrst til hliðar: punkturinn er beint fyrir ofan eða neðan núllpunktinn, svo ' + V('x') + ' = 0.' : 'Fyrst til hliðar: punkturinn er ' + Math.abs(x) + ' ' + (x > 0 ? 'til hægri' : 'til vinstri') + ' frá núllpunktinum, svo ' + V('x') + ' = ' + n(x) + '.', m: '' },
+          { t: y === 0 ? 'Svo upp eða niður: punkturinn er á x-ásnum, svo ' + V('y') + ' = 0.' : 'Svo ' + (y > 0 ? 'upp' : 'niður') + ': ' + Math.abs(y) + ' ' + (y > 0 ? 'upp' : 'niður') + ', svo ' + V('y') + ' = ' + n(y) + '.', m: '' },
+          { t: 'Hnitin eru', m: ptT('P', x, y) },
+        ],
+      };
+    } });
+
+  T.push({ id: '10b', nm: 'Hallatala', w: 1, prompt: 'Hver er hallatala línunnar í gegnum A og B?', kind: 'num', pre: 'h =', keys: 'num',
+    recipe: ['Hallatalan segir hve mikið línan hækkar þegar farið er einn til hægri.', '<span class="mth">' + V('h') + ' = ' + fr(V('y') + '₂ − ' + V('y') + '₁', V('x') + '₂ − ' + V('x') + '₁') + '</span> = hve mikið upp / hve langt til hægri', 'Ef línan fer <strong>niður</strong> til hægri er hallatalan <strong>neikvæð</strong>.'],
+    gen() {
+      let x1, x2, y1, y2, dx, dy;
+      for (;;) {
+        x1 = ri(-6, 5); x2 = ri(x1 + 1, 6); y1 = ri(-6, 6); y2 = ri(-6, 6); dx = x2 - x1; dy = y2 - y1;
+        if (dy === 0 || dx > 8 || (dx === 1 && chance(0.7))) continue;
+        if (dy % dx !== 0 && chance(0.6)) continue;
+        break;
+      }
+      const h = F(dy, dx);
+      const st = [
+        { t: 'Hallatalan er hækkunin deilt með færslunni til hægri.', m: V('h') + ' = ' + fr(V('y') + '₂ − ' + V('y') + '₁', V('x') + '₂ − ' + V('x') + '₁') },
+        { t: 'Setjum hnitin inn: ' + ptT('A', x1, y1) + ' og ' + ptT('B', x2, y2) + '.', m: V('h') + ' = ' + fr(n(y2) + ' − ' + pN(y1), n(x2) + ' − ' + pN(x1)) + ' = ' + fr(n(dy), n(dx)) },
+      ];
+      if (h.d !== dx) st.push({ t: h.d === 1 ? 'Deilum.' : 'Styttum brotið.', m: V('h') + ' = ' + nH(h) });
+      return {
+        html: plotH([{ x: x1, y: y1, l: 'A' }, { x: x2, y: y2, l: 'B' }], true) + '<span class="cap"><span class="mth">' + ptT('A', x1, y1) + '</span> og <span class="mth">' + ptT('B', x2, y2) + '</span></span>',
+        sol: h, steps: st,
+      };
+    } });
+
+  T.push({ id: '10c', nm: 'Jafna línu', w: 1, prompt: 'Hver er jafna línunnar í gegnum A og B?', kind: 'line', keys: 'num',
+    recipe: ['Jafna línu er alltaf <span class="mth">' + V('y') + ' = ' + V('h') + V('x') + ' + ' + V('k') + '</span>', 'Finndu hallatöluna <span class="mth">' + V('h') + '</span> (eins og í 10b).', 'Settu <span class="mth">' + V('h') + '</span> og hnit annars punktsins inn og leystu fyrir <span class="mth">' + V('k') + '</span>. <span class="mth">' + V('k') + '</span> er þar sem línan sker y-ásinn, í punktinum (0, <span class="mth">' + V('k') + '</span>).', 'Athugaðu með hinum punktinum.'],
+    gen() {
+      let h, k, xA, xB, yA, yB;
+      for (;;) {
+        h = chance(0.85) ? F(nz(-3, 3)) : pick([F(1, 2), F(-1, 2)]);
+        k = ri(-5, 5);
+        xA = ri(-6, 3); xB = ri(xA + 2, 6);
+        const yv = x => add(mul(h, F(x)), F(k));
+        const a = yv(xA), b = yv(xB);
+        if (a.d !== 1 || b.d !== 1) continue;
+        yA = a.n; yB = b.n;
+        if (Math.abs(yA) > 7 || Math.abs(yB) > 7) continue;
+        if (xA === 0 && chance(0.6)) continue;
+        break;
+      }
+      const hx = mul(h, F(xA));
+      return {
+        html: plotH([{ x: xA, y: yA, l: 'A' }, { x: xB, y: yB, l: 'B' }], true) + '<span class="cap"><span class="mth">' + ptT('A', xA, yA) + '</span> og <span class="mth">' + ptT('B', xB, yB) + '</span></span>',
+        sol: [h, F(k)],
+        steps: [
+          { t: 'Finnum hallatöluna fyrst (eins og í 10b).', m: V('h') + ' = ' + fr(n(yB) + ' − ' + pN(yA), n(xB) + ' − ' + pN(xA)) + ' = ' + nH(h) },
+          { t: 'Setjum ' + V('h') + ' og hnit A inn í ' + V('y') + ' = ' + V('h') + V('x') + ' + ' + V('k') + '.', m: n(yA) + ' = ' + nH(h) + ' · ' + pN(xA) + ' + ' + V('k') },
+          { t: 'Reiknum og leysum fyrir ' + V('k') + '.', m: n(yA) + ' = ' + nH(hx) + ' + ' + V('k') + ' &nbsp;⇒&nbsp; ' + V('k') + ' = ' + n(k) },
+          { t: 'Jafna línunnar. Línan sker y-ásinn í (0, ' + n(k) + '). Athugun með B: ' + nH(h) + ' · ' + pN(xB) + sg(k) + ' = ' + n(yB) + '.', m: lineH(h, k) },
+        ],
+      };
+    } });
+
+  // ---------- Athuga svar ----------
+  function check(prob, type, vals) {
+    const out = { ok: false, msg: '', bad: false };
+    if (type.kind === 'num') {
+      const v = parseNum(vals[0]);
+      if (!v) { out.bad = true; return out; }
+      if (eq(v, prob.sol)) { out.ok = true; if (canReduce(vals[0])) out.msg = 'Þú getur stytt brotið.'; return out; }
+      if (type.id === '10b') {
+        if (!isZ(v) && eq(v, div(ONE, prob.sol))) out.msg = 'Þú deildir öfugt: hækkunin (y) á að vera uppi og færslan (x) niðri.';
+        else if (eq(v, neg(prob.sol))) out.msg = 'Talan er rétt en athugaðu formerkið. Fer línan upp eða niður til hægri?';
+      } else if (type.id === '1a') out.msg = 'Athugaðu röðina: svigar fyrst, margföldun á undan samlagningu og frádrætti.';
+      else out.msg = 'Prófaðu að setja svarið þitt inn í jöfnuna – verða báðar hliðar eins?';
+      return out;
+    }
+    if (type.kind === 'poly') {
+      const v = parsePoly(vals[0]);
+      if (!v) { out.bad = true; return out; }
+      if (P.eq(v, prob.sol)) { out.ok = true; if (canReduce(vals[0])) out.msg = 'Þú getur stytt brotið.'; return out; }
+      const keysS = [...prob.sol.keys()].sort().join('|'), keysV = [...v.keys()].sort().join('|');
+      if (keysS === keysV) {
+        let signOnly = true;
+        for (const [k, c] of prob.sol) { const w = v.get(k); if (!(w.n === -c.n && w.d === c.d) && !eq(w, c)) signOnly = false; }
+        out.msg = signOnly ? 'Tölurnar eru réttar en athugaðu formerkin.' : (type.id[0] === '2' ? 'Veldisvísarnir eru réttir en athugaðu töluna fyrir framan.' : 'Athugaðu tölurnar – rétt tegund liða en ekki réttar tölur.');
+      } else if (type.id[0] === '2') out.msg = 'Athugaðu veldisvísana.';
+      else if (type.id[0] === '3') out.msg = 'Athugaðu hvort þú hafir margfaldað inn í alla liði og safnað öllum líkum liðum saman.';
+      else out.msg = 'Athugaðu samnefnarann og teljarana.';
+      return out;
+    }
+    if (type.kind === 'point') {
+      const a = parseNum(vals[0]), b = parseNum(vals[1]);
+      if (!a || !b) { out.bad = true; return out; }
+      if (eq(a, prob.sol[0]) && eq(b, prob.sol[1])) { out.ok = true; return out; }
+      if (eq(a, prob.sol[1]) && eq(b, prob.sol[0])) out.msg = 'Þú víxlaðir hnitunum: fyrst x (til hliðar), svo y (upp eða niður).';
+      else if (eq(a, prob.sol[0])) out.msg = 'x-hnitið er rétt en ekki y-hnitið.';
+      else if (eq(b, prob.sol[1])) out.msg = 'y-hnitið er rétt en ekki x-hnitið.';
+      return out;
+    }
+    if (type.kind === 'line') {
+      const a = parseNum(vals[0]), b = parseNum(vals[1] === '' ? '0' : vals[1]);
+      if (!a || !b) { out.bad = true; return out; }
+      const hOk = eq(a, prob.sol[0]), kOk = eq(b, prob.sol[1]);
+      if (hOk && kOk) { out.ok = true; if (canReduce(vals[0])) out.msg = 'Þú getur stytt brotið.'; return out; }
+      if (hOk) out.msg = 'Hallatalan ' + V('h') + ' er rétt en ekki ' + V('k') + '. Settu hnit A inn og leystu fyrir ' + V('k') + '.';
+      else if (kOk) out.msg = V('k') + ' er rétt en ekki hallatalan ' + V('h') + '.';
+      return out;
+    }
+    return out;
+  }
+
+  return { T, check, parsePoly, parseNum, P, F, eq, fmtNum, pick, polyH };
+})();
+if (typeof module !== 'undefined') module.exports = Eng;
+</script>
+<script>
+"use strict";
+var E = Eng, T = E.T, GOAL = 10;
+/* Fimihluti: dæmagerðir valdar í hlutfalli við vægi á prófinu */
+var MIX = []; T.forEach(function (t, i) { for (var k = 0; k < t.w; k++) MIX.push(i); });
+
+/* ---------------- staða nemandans ---------------- */
+var KEY = "yfirlitsprof-stjornudaemi-v1";
+var store = { type: 0, stats: {}, drill: { best: 0, done: false } };
+try {
+  var raw = localStorage.getItem(KEY);
+  if (raw) { var p = JSON.parse(raw); if (p && typeof p === "object") { store.type = p.type | 0; if (p.stats && typeof p.stats === "object") store.stats = p.stats; if (p.drill && typeof p.drill === "object") store.drill = p.drill; } }
+} catch (e) {}
+function saveStore() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+function stat(id) { if (!store.stats[id]) store.stats[id] = { tries: 0, right: 0, solo: 0 }; return store.stats[id]; }
+
+/* ---------------- viðmót ---------------- */
+function $(id) { return document.getElementById(id); }
+var mode = "learn";
+var typeIdx = Math.min(Math.max(store.type | 0, 0), T.length - 1);
+var cur = null, prob = null, revealed = 0, answered = false, solo = false, sawSolution = false, showRecipe = false, streak = 0, lastHtml = null, lastFailType = null;
+
+var KEYSETS = {
+  int: [["−", "−"]],
+  num: [["−", "−"], [",", ","], ["/", "/"]],
+  mono: [["x", "x"], ["^", "^", "pow"]],
+  mono2: [["x", "x"], ["y", "y"], ["^", "^", "pow"]],
+  poly: [["x", "x"], ["x²", "x^2", "pow"], ["^", "^", "pow"], ["−", "−"]],
+  frac: [["x", "x"], ["/", "/"], ["−", "−"]]
+};
+var HINTS = {
+  int: "Skrifaðu heiltölu, t.d. 7 eða −3",
+  num: "Heiltala, tugabrot með kommu eða brot, t.d. 2/5",
+  mono: "Skrifaðu t.d. 24x^11 – ^ þýðir veldi",
+  mono2: "Skrifaðu t.d. x^5y^2 – ^ þýðir veldi",
+  poly: "Skrifaðu t.d. 2x^2 + 6x − 10",
+  frac: "Skrifaðu t.d. 11x/12"
+};
+
+function buildPicker() {
+  var pk = $("picker"); pk.innerHTML = "";
+  T.forEach(function (t, i) {
+    var b = document.createElement("button"), s = stat(t.id);
+    b.type = "button"; b.className = "pick"; b.setAttribute("aria-pressed", i === typeIdx ? "true" : "false");
+    b.innerHTML = '<span class="pid">' + t.id + '<span class="star">★</span></span><span class="pnm">' + t.nm + '</span>' +
+      (s.tries ? '<span class="pst' + (s.solo ? ' ok' : '') + '">' + s.right + " af " + s.tries + " rétt" + (s.solo ? " · " + s.solo + " sjálf(ur)" : "") + "</span>" : "");
+    b.onclick = function () { typeIdx = i; store.type = i; saveStore(); solo = false; showRecipe = false; buildPicker(); newProblem(); };
+    pk.appendChild(b);
+  });
+}
+
+function setMode(m) {
+  mode = m;
+  $("mode-learn").setAttribute("aria-pressed", m === "learn" ? "true" : "false");
+  $("mode-drill").setAttribute("aria-pressed", m === "drill" ? "true" : "false");
+  $("modenote").textContent = m === "learn"
+    ? "Æfingahluti: veldu dæmi eins og á umferðarljósablaðinu. Uppskrift og hjálp skref fyrir skref – rangt svar kostar ekkert."
+    : "Eins og á prófi: öll stjörnudæmin blönduð. " + GOAL + " rétt í röð. Engin hjálp – eitt rangt svar setur röðina í núll.";
+  $("picker").hidden = (m === "drill");
+  streak = 0; solo = false; showRecipe = false;
+  newProblem();
+}
+
+function buildAnswer() {
+  var row = $("answerrow"), t = cur; row.innerHTML = "";
+  function inp(id, cls, ph, lab) {
+    var i = document.createElement("input");
+    i.type = "text"; i.id = id; i.className = cls || ""; i.placeholder = ph || ""; i.autocomplete = "off";
+    i.setAttribute("autocapitalize", "off"); i.spellcheck = false; i.setAttribute("aria-label", lab);
+    i.inputMode = (t.keys === "num" || t.keys === "int") ? "decimal" : "text";
+    i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submit(); } });
+    i.addEventListener("input", preview);
+    i.addEventListener("focus", function () { lastFocus = i; });
+    return i;
+  }
+  function lab(txt) { var s = document.createElement("span"); s.className = "alab"; s.innerHTML = txt; return s; }
+  if (t.kind === "point") {
+    row.appendChild(lab("P = ("));
+    row.appendChild(inp("a0", "small", "x", "x-hnit"));
+    row.appendChild(lab(","));
+    row.appendChild(inp("a1", "small", "y", "y-hnit"));
+    row.appendChild(lab(")"));
+  } else if (t.kind === "line") {
+    row.appendChild(lab("<var>y</var> ="));
+    row.appendChild(inp("a0", "small", "h", "Hallatala h"));
+    row.appendChild(lab("<var>x</var> +"));
+    row.appendChild(inp("a1", "small", "k", "k"));
+  } else {
+    row.appendChild(lab(t.pre.replace(/([xh])/, "<var>$1</var>")));
+    row.appendChild(inp("a0", "", t.kind === "poly" ? "" : "svar", "Svar"));
+  }
+  var b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.id = "submit"; b.textContent = "Athuga"; b.onclick = submit;
+  row.appendChild(b);
+  var keys = $("keys"); keys.innerHTML = "";
+  KEYSETS[t.keys].forEach(function (k) {
+    var kb = document.createElement("button"); kb.type = "button"; kb.textContent = k[0]; if (k[2]) kb.className = k[2];
+    kb.onclick = function () { insertAt(lastFocus || $("a0"), k[1]); };
+    keys.appendChild(kb);
+  });
+  var h = document.createElement("span"); h.className = "hint";
+  h.textContent = t.kind === "line" ? "Skrifaðu h og k. Brot má skrifa t.d. 1/2" : t.kind === "point" ? "Skrifaðu x-hnitið og y-hnitið" : HINTS[t.keys];
+  keys.appendChild(h);
+  lastFocus = $("a0");
+}
+var lastFocus = null;
+function insertAt(inp, s) {
+  var a = (inp.selectionStart == null) ? inp.value.length : inp.selectionStart;
+  var z = (inp.selectionEnd == null) ? a : inp.selectionEnd;
+  inp.value = inp.value.slice(0, a) + s + inp.value.slice(z);
+  inp.focus();
+  try { inp.selectionStart = inp.selectionEnd = a + s.length; } catch (e) {}
+  preview();
+}
+function exprHTML(s) {
+  s = String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  s = s.replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>").replace(/\^(-?\d+)/g, "<sup>$1</sup>");
+  s = s.replace(/\*/g, " · ").replace(/-/g, "−").replace(/([xy])/g, "<var>$1</var>");
+  return s;
+}
+function preview() {
+  var pv = $("preview");
+  if (cur.kind !== "poly") { pv.innerHTML = ""; return; }
+  var v = $("a0").value;
+  pv.innerHTML = v.trim() ? '<span class="plab">Svarið þitt:</span> <span class="pv">' + exprHTML(v) + "</span>" : "";
+}
+
+function drawMeter() {
+  var d = $("dots"), i;
+  d.innerHTML = "";
+  for (i = 0; i < GOAL; i++) { var sp = document.createElement("span"); sp.className = "dot" + (i < Math.min(streak, GOAL) ? " on" : ""); d.appendChild(sp); }
+  if (mode === "drill") {
+    $("meterlabel").textContent = "Rétt í röð — " + Math.min(streak, GOAL) + " af " + GOAL;
+    $("meterstat").textContent = "Best: " + store.drill.best + (store.drill.done ? " · náð" : "");
+  } else {
+    var s = stat(cur.id);
+    $("meterlabel").textContent = "Æfing — rétt í röð " + Math.min(streak, GOAL);
+    $("meterstat").textContent = s.right + " rétt af " + s.tries + " í dæmi " + cur.id;
+  }
+  $("footstat").textContent = store.drill.done ? "Eins og á prófi: " + GOAL + " rétt í röð — náð." : "Eins og á prófi: best " + store.drill.best + " rétt í röð af " + GOAL + ".";
+}
+
+function newProblem() {
+  var idx = (mode === "drill") ? E.pick(MIX) : typeIdx;
+  cur = T[idx];
+  for (var k = 0; k < 30; k++) { prob = cur.gen(); if (prob.html !== lastHtml) break; }
+  lastHtml = prob.html;
+  revealed = 0; answered = false; sawSolution = false;
+  $("lvlname").textContent = (mode === "drill" ? "Eins og á prófi · " : "") + "Dæmi " + cur.id + " · " + cur.nm;
+  $("prompt").textContent = cur.prompt;
+  $("problem").innerHTML = prob.html;
+  buildAnswer(); preview();
+  renderRecipe();
+  if (solo && mode === "learn") fbox("solo", "<p><strong>Nú reiknar þú sjálf(ur).</strong> Þetta er sams konar dæmi og það sem þú varst að skoða. Reyndu án hjálpar – uppskriftin er samt til staðar ef þú þarft.</p>");
+  else { $("fb").hidden = true; $("fb").innerHTML = ""; }
+  drawMeter(); renderActions();
+  try { $("a0").focus({ preventScroll: true }); } catch (e) { $("a0").focus(); }
+}
+
+function renderRecipe() {
+  var r = $("recipe");
+  if (!showRecipe || mode === "drill") { r.hidden = true; return; }
+  r.innerHTML = '<p class="lbl">Uppskrift · dæmi ' + cur.id + '</p><ol>' + cur.recipe.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol>";
+  r.hidden = false;
+}
+
+function renderActions() {
+  var a = $("actions"); a.innerHTML = "";
+  function add(txt, cls, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "btn " + cls; b.textContent = txt; b.onclick = fn; a.appendChild(b); return b; }
+  if (answered) {
+    if (mode === "learn" && sawSolution) add("Nýtt dæmi – nú reiknar þú sjálf(ur)", "", function () { solo = true; newProblem(); });
+    else add("Næsta dæmi", "", function () { solo = false; newProblem(); });
+    if (mode === "drill" && lastFailType !== null) {
+      var ti = lastFailType;
+      add("Æfa þessa tegund", "ghost", function () { typeIdx = ti; store.type = ti; saveStore(); setMode("learn"); buildPicker(); });
+    }
+    return;
+  }
+  if (mode === "learn") {
+    add(showRecipe ? "Fela uppskrift" : "Uppskrift", "warm", function () { showRecipe = !showRecipe; renderRecipe(); renderActions(); });
+    if (solo) {
+      add("Ég kemst ekki lengra", "ghost", showSolution);
+    } else {
+      var maxHint = prob.steps.length - 1;
+      if (revealed < maxHint) add(revealed ? "Næsta skref" : "Fyrsta skref", "ghost", hint);
+      add("Sýna lausn", "ghost", showSolution);
+    }
+  } else {
+    add("Sleppa þessu", "ghost", function () { fail("<p><strong>Þú slepptir dæminu.</strong></p>"); });
+  }
+}
+
+function fbox(cls, html) { var f = $("fb"); f.className = "fb " + cls; f.innerHTML = html; f.hidden = false; }
+
+function stepsHTML(k) {
+  var h = "<ol>";
+  for (var i = 0; i < k; i++) { var s = prob.steps[i]; h += "<li>" + s.t + (s.m ? '<span class="se">' + s.m + "</span>" : "") + "</li>"; }
+  return h + "</ol>";
+}
+function hint() {
+  var maxHint = prob.steps.length - 1;
+  revealed = Math.min(revealed + 1, maxHint);
+  var h = '<p class="lbl">Skref ' + revealed + " af " + prob.steps.length + "</p>" + stepsHTML(revealed);
+  h += revealed < maxHint ? "<p>Haltu áfram sjálf(ur) héðan – eða biddu um næsta skref.</p>" : "<p><strong>Nú er bara síðasta skrefið eftir.</strong> Kláraðu það sjálf(ur) og skrifaðu svarið.</p>";
+  fbox("neutral", h);
+  renderActions();
+  try { $("a0").focus({ preventScroll: true }); } catch (e) {}
+}
+function showSolution() {
+  sawSolution = true; answered = true; solo = false;
+  fbox("neutral", '<p class="lbl">Lausn</p><p class="mth">' + prob.html.replace(/<div class="plot">[\s\S]*?<\/div>/, "").replace(/<span class="cap">([\s\S]*)<\/span>$/, "$1") + "</p>" + stepsHTML(prob.steps.length) +
+    "<p>Skoðaðu skrefin vel. Næst færðu nýtt dæmi af sömu gerð sem þú reiknar <strong>án hjálpar</strong>.</p>");
+  stat(cur.id).tries++; saveStore();
+  drawMeter(); renderActions(); buildPicker();
+}
+
+function vals() {
+  var v = [$("a0").value];
+  if ($("a1")) v.push($("a1").value);
+  return v;
+}
+
+function succeed(note) {
+  var s = stat(cur.id); s.tries++; s.right++; streak++;
+  var extra = "";
+  if (mode === "drill") {
+    if (streak > store.drill.best) store.drill.best = streak;
+    if (streak >= GOAL && !store.drill.done) { store.drill.done = true; extra = "<p><strong>" + GOAL + " rétt í röð — þú ert tilbúin(n) fyrir prófið.</strong></p>"; }
+    else if (streak >= GOAL) extra = "<p>" + streak + " rétt í röð.</p>";
+  } else if (solo) { s.solo++; extra = "<p><strong>Vel gert – þú reiknaðir þetta án hjálpar.</strong></p>"; }
+  else if (revealed > 0) extra = "<p>Rétt með hjálp. Prófaðu næst án hjálpar.</p>";
+  saveStore();
+  answered = true; solo = false; lastFailType = null;
+  fbox("good", "<p><strong>Rétt.</strong>" + (note ? " " + note : "") + "</p>" + extra);
+  drawMeter(); renderActions(); buildPicker();
+}
+
+function fail(msgHtml) {
+  var s = stat(cur.id); s.tries++;
+  var broke = (mode === "drill" && streak > 0);
+  if (mode === "drill") { streak = 0; answered = true; lastFailType = T.indexOf(cur); }
+  saveStore();
+  if (mode === "drill") {
+    fbox("bad", msgHtml + (broke ? "<p><strong>Röðin fór í núll.</strong> Byrjaðu upp á nýtt.</p>" : "") + '<p class="lbl">Lausn</p>' + stepsHTML(prob.steps.length));
+  } else {
+    fbox("bad", msgHtml + "<p>Reyndu aftur – " + (solo ? "eða skoðaðu uppskriftina." : "eða smelltu á " + (revealed ? "Næsta skref" : "Fyrsta skref") + ".") + "</p>");
+  }
+  drawMeter(); renderActions(); buildPicker();
+}
+
+function submit() {
+  if (answered) { solo = false; newProblem(); return; }
+  var v = vals();
+  if (!v.join("").trim()) { fbox("bad", "<p><strong>Skrifaðu svar.</strong></p>"); return; }
+  var r = E.check(prob, cur, v);
+  if (r.bad) {
+    fbox("bad", "<p><strong>Ég skil ekki svarið.</strong></p><p>" + (cur.kind === "line" ? "Skrifaðu hallatöluna í fyrri reitinn og k í þann seinni." : cur.kind === "point" ? "Skrifaðu x-hnitið í fyrri reitinn og y-hnitið í þann seinni." : HINTS[cur.keys]) + "</p>");
+    return;
+  }
+  if (r.ok) { succeed(r.msg); return; }
+  fail("<p><strong>Ekki rétt.</strong>" + (r.msg ? " " + r.msg : "") + "</p>");
+}
+
+/* ---------------- tengingar ---------------- */
+$("mode-learn").onclick = function () { setMode("learn"); buildPicker(); };
+$("mode-drill").onclick = function () { setMode("drill"); };
+$("reset").onclick = function () { store.stats = {}; store.drill = { best: 0, done: false }; saveStore(); streak = 0; drawMeter(); buildPicker(); };
+$("themebtn").onclick = function () {
+  var r = document.documentElement;
+  var isDark = r.getAttribute("data-theme") === "dark" ||
+    (!r.getAttribute("data-theme") && window.matchMedia && matchMedia("(prefers-color-scheme:dark)").matches);
+  r.setAttribute("data-theme", isDark ? "light" : "dark");
+};
+buildPicker();
+setMode("learn");
+</script>
+
+</body>
+</html>
